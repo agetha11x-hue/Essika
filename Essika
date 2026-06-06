@@ -1,0 +1,105 @@
+-- AutoClicker - Cor Roxa (136, 87, 250)
+
+local player = game.Players.LocalPlayer
+local VirInput = game:GetService("VirtualInputManager")
+local UIS = game:GetService("UserInputService")
+
+local enabled = false
+local interval = 10
+local startDelay = 3
+
+-- Cores
+local mainColor = Color3.fromRGB(136, 87, 250)   -- 🔥 Sua cor nova
+local darkColor = Color3.fromRGB(20, 20, 20)
+
+local sg = Instance.new("ScreenGui")
+sg.ResetOnSpawn = false
+sg.Parent = player:WaitForChild("PlayerGui")
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 260, 0, 190)
+frame.Position = UDim2.new(0.5, -130, 0.4, 0)
+frame.BackgroundColor3 = darkColor
+frame.Active = true
+frame.Draggable = true
+frame.Parent = sg
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 50)
+title.BackgroundColor3 = mainColor          -- Cor do título
+title.Text = "ESSIKA AUTOCLICKER"
+title.TextColor3 = Color3.new(1,1,1)
+title.TextSize = 22
+title.Font = Enum.Font.GothamBold
+title.Parent = frame
+
+local btn = Instance.new("TextButton")
+btn.Size = UDim2.new(0.85, 0, 0, 65)
+btn.Position = UDim2.new(0.075, 0, 0.35, 0)
+btn.BackgroundColor3 = Color3.fromRGB(170, 0, 0)  -- Vermelho quando desativado
+btn.Text = "DESATIVADO"
+btn.TextColor3 = Color3.new(1,1,1)
+btn.TextSize = 20
+btn.Font = Enum.Font.GothamSemibold
+btn.Parent = frame
+
+-- Função de clique
+local function click()
+    local pos = UIS:GetMouseLocation()
+    VirInput:SendMouseButtonEvent(pos.X, pos.Y, 0, true, game, 0)
+    task.wait(0.015)
+    VirInput:SendMouseButtonEvent(pos.X, pos.Y, 0, false, game, 0)
+end
+
+local clickConnection = nil
+
+local function startLoop()
+    if clickConnection then return end
+    clickConnection = task.spawn(function()
+        while enabled do
+            click()
+            task.wait(interval)
+        end
+    end)
+end
+
+local function stopLoop()
+    if clickConnection then
+        task.cancel(clickConnection)
+        clickConnection = nil
+    end
+end
+
+-- Toggle
+btn.MouseButton1Click:Connect(function()
+    enabled = not enabled
+    
+    if enabled then
+        btn.BackgroundColor3 = Color3.fromRGB(0, 170, 0)
+        btn.Text = "ATIVADO (Aguarde " .. startDelay .. "s)"
+        
+        task.wait(startDelay)
+        
+        if enabled then
+            startLoop()
+            btn.Text = "ATIVADO"
+        end
+    else
+        btn.BackgroundColor3 = Color3.fromRGB(170, 0, 0)
+        btn.Text = "DESATIVADO"
+        stopLoop()
+    end
+end)
+
+-- Hotkey Insert
+UIS.InputBegan:Connect(function(input, gp)
+    if gp then return end
+    if input.KeyCode == Enum.KeyCode.Insert then
+        sg.Enabled = not sg.Enabled
+    end
+end)
+
+sg.Enabled = true
+
+print("✅ AutoClicker carregado!")
+print("Cor principal: 136, 87, 250 | Delay: " .. startDelay .. "s")
